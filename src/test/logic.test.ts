@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addItem, dragBounds, formatTicker, nextTabIndex, removeItem } from '../lib/logic';
+import { addItem, dragBounds, formatTicker, moveItem, nextTabIndex, removeItem, thrown } from '../lib/logic';
 
 describe('nextTabIndex', () => {
   it('moves right and left and wraps at both ends', () => {
@@ -54,5 +54,25 @@ describe('dragBounds', () => {
   it('never goes negative when the card is bigger than its box', () => {
     const b = dragBounds({ width: 100, height: 100 }, { width: 200, height: 200 });
     expect([b.left, b.right, b.top, b.bottom].map(Math.abs)).toEqual([0, 0, 0, 0]);
+  });
+});
+
+describe('moveItem', () => {
+  it('moves one place and stops at both ends', () => {
+    expect(moveItem(['a', 'b', 'c'], 0, 1)).toEqual(['b', 'a', 'c']);
+    expect(moveItem(['a', 'b', 'c'], 2, -1)).toEqual(['a', 'c', 'b']);
+    const list = ['a', 'b'];
+    expect(moveItem(list, 0, -1)).toBe(list);
+    expect(moveItem(list, 1, 1)).toBe(list);
+    expect(moveItem(list, -1, 1)).toBe(list);
+  });
+});
+
+describe('thrown', () => {
+  it('counts a long pull and a short flick, and lets a nudge come back', () => {
+    expect(thrown(160, 0)).toBe(1);
+    expect(thrown(-30, -900)).toBe(-1);
+    expect(thrown(40, 100)).toBe(0);
+    expect(thrown(150, -900)).toBe(0);   // pulled right, flicked back
   });
 });

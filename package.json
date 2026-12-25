@@ -1,7 +1,7 @@
 {
   "name": "ui-lab",
-  "version": "1.0.0",
-  "description": "Six animation patterns for React built with Motion: shared layout tabs, enter and exit, drag with a spring, a number ticker, expanding rows and scroll progress. Each is one file, keyboard accessible and respects reduced motion.",
+  "version": "2.0.0",
+  "description": "Twelve animation patterns for React on one spring you tune by hand. Copy any of them with your numbers written in. Built with Motion, keyboard accessible, tested.",
   "private": true,
   "type": "module",
   "scripts": {
