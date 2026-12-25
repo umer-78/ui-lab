@@ -4,9 +4,62 @@ import { describe, expect, it } from 'vitest';
 import App from '../App';
 
 describe('UI Lab', () => {
-  it('shows all six patterns', () => {
+  it('shows all twelve patterns', () => {
     render(<App />);
-    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(6);
+    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(12);
+  });
+
+  it('tunes the spring everywhere, and writes it into the code you copy', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const tuner = screen.getByRole('complementary', { name: 'Your spring' });
+    await user.click(within(tuner).getByRole('button', { name: 'Heavy' }));
+    expect(within(tuner).getByText("{ type: 'spring', stiffness: 200, damping: 30, mass: 3 }")).toBeInTheDocument();
+    const pattern = screen.getByRole('region', { name: 'Put it in order' });
+    await user.click(within(pattern).getByRole('button', { name: 'Show code' }));
+    const code = await within(pattern).findByLabelText('Source of ReorderList.tsx');
+    expect(code).toHaveTextContent("const spring = { type: 'spring', stiffness: 200, damping: 30, mass: 3 } as const;");
+    expect(code.textContent).not.toContain('useLabSpring');
+    await user.click(within(pattern).getByRole('button', { name: 'Copy with your spring' }));
+    expect(await navigator.clipboard.readText()).toContain('stiffness: 200');
+  });
+
+  it('shapes the spring from the curve with the arrow keys', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const grip = screen.getByRole('slider', { name: /Shape of the spring/ }), before = Number(grip.getAttribute('aria-valuenow'));
+    grip.focus();
+    await user.keyboard('{ArrowUp}{ArrowUp}');
+    expect(Number(grip.getAttribute('aria-valuenow'))).toBeGreaterThan(before);
+  });
+
+  it('moves a row with the arrow keys and says where it went', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    screen.getByRole('listitem', { name: /^Sketch, 1 of 4/ }).focus();
+    await user.keyboard('{ArrowDown}');
+    expect(screen.getByText('Sketch is now 2 of 4')).toBeInTheDocument();
+    expect(screen.getByRole('listitem', { name: /^Sketch, 2 of 4/ })).toHaveFocus();
+  });
+
+  it('turns the button into the form, moves focus in, and gives it back on Escape', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'Leave a note' }));
+    expect(await screen.findByRole('dialog', { name: 'Leave a note' })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByLabelText('Your note')).toHaveFocus());
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Leave a note' })).toHaveFocus());
+  });
+
+  it('goes through the pile of cards with buttons', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const pile = screen.getByRole('list', { name: 'Questions to ask of a screen' });
+    const top = () => within(pile).getAllByRole('listitem').map((li) => li.textContent);
+    expect(top()).toEqual(['Is the first tap obvious?']);
+    await user.click(screen.getByRole('button', { name: 'Throw right' }));
+    await waitFor(() => expect(top()).toEqual(['Does it work with one thumb?']));
   });
 
   it('moves between tabs with the arrow keys, focus and all', async () => {

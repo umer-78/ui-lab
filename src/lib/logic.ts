@@ -52,3 +52,18 @@ export function dragBounds(container: { width: number; height: number }, card: {
   const y = Math.max(0, (container.height - card.height) / 2);
   return { left: -x, right: x, top: -y, bottom: y };
 }
+
+/** One item moved up or down the list, stopping at both ends. */
+export function moveItem<T>(list: T[], from: number, by: number): T[] {
+  const to = Math.min(list.length - 1, Math.max(0, from + by));
+  if (from < 0 || to === from) return list;
+  const next = [...list];
+  next.splice(to, 0, ...next.splice(from, 1));
+  return next;
+}
+
+/** Was a dragged card thrown away? -1 left, 1 right, 0 when it should come back. A short fast flick counts like a long slow pull. */
+export function thrown(distance: number, velocity: number): -1 | 0 | 1 {
+  const power = distance + velocity * 0.18;
+  return Math.abs(power) < 110 ? 0 : power > 0 ? 1 : -1;
+}
